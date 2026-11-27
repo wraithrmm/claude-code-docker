@@ -124,6 +124,39 @@ MOCK
     refute_output_contains "-it --rm"
 }
 
+@test "run-claude-code: --once runs the command detached and never restarts it" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --run "my-job" --once --name job-1
+
+    assert_success
+    assert_output_contains "docker run -d --name job-1 "
+    refute_output_contains "--restart"
+    assert_output_contains '/bin/bash -c my-job'
+}
+
+@test "run-claude-code: --once without --run is refused" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --once
+
+    assert_failure
+    assert_output_contains "--once needs --run"
+}
+
+@test "run-claude-code: --skip-preflight tells the entrypoint to skip its checks" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --skip-preflight
+    assert_success
+    assert_output_contains "-e SKIP_PREFLIGHT=true"
+
+    run "$TEST_SCRIPT" --no-pull --dry-run
+    assert_success
+    refute_output_contains "SKIP_PREFLIGHT"
+}
+
+@test "run-claude-code: --help lists --once and --skip-preflight" {
+    run "$TEST_SCRIPT" --help
+    assert_success
+    assert_output_contains "--once"
+    assert_output_contains "--skip-preflight"
+}
+
 @test "run-claude-code: --run publishes no OAuth port unless --oauth-port is given" {
     run "$TEST_SCRIPT" --no-pull --dry-run --run "my-loop"
     assert_success
