@@ -23,6 +23,10 @@ That's it! The script will:
 | `--no-docker-sock` | Don't mount Docker socket into container |
 | `--no-pull` | Skip pulling the latest image before running |
 | `--oauth-port PORT` | Host port for MCP OAuth callbacks (default: 3334) |
+| `--claude-dir DIR` | Mount DIR as `/root/.claude` instead of `~/.claude` (absolute path, created if missing) |
+| `--claude-json FILE` | Mount FILE as `/root/.claude.json` instead of `~/.claude.json` (absolute path, created as `{}` if missing) |
+| `--volume SRC:DST[:ro]` | Add a bind mount with absolute paths; repeatable |
+| `--env NAME=VALUE` | Set an environment variable in the container; repeatable |
 | `--run "COMMAND"` | Run COMMAND in the background instead of an interactive shell (see below) |
 | `--name NAME` | Container name (with `--run`, default: `claude-code-run-<current folder name>`) |
 | `--dry-run` | Print the docker command without executing |
@@ -45,6 +49,21 @@ docker stop claude-code-run-myproject && docker rm claude-code-run-myproject
 
 A second `--run` from the same folder fails on the container name rather than starting a
 duplicate. Use `--name` to run several from one folder.
+
+## Separate config folder, extra mounts and variables
+
+`--claude-dir` and `--claude-json` swap the host paths mounted at `/root/.claude` and
+`/root/.claude.json`, so one machine can run several isolated Claude setups. `--volume` and
+`--env` add mounts and variables. Every path is shell-quoted in the generated command.
+
+```bash
+./bin/run-claude-code --run "my-loop" --name team-loop \
+  --claude-dir ~/.agent-teams/teams/ce/claude --claude-json ~/.agent-teams/teams/ce/claude.json \
+  --volume "$HOME/.agent-teams/machine:/workspace/machine" --env AGENT_TEAMS_MACHINE_DIR=/workspace/machine
+```
+
+The PowerShell launcher (`run-claude-code.ps1`) does not have these flags: they exist for
+agent-teams, which runs only on macOS.
 
 ## Examples
 

@@ -151,3 +151,59 @@ MOCK
     assert_output_contains "docker run -it --rm -p 3334:3334"
     assert_output_contains "wraithrmm/claude-code-docker:latest /bin/bash"
 }
+
+@test "run-claude-code: --claude-dir and --claude-json replace the config mounts" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --claude-dir "$BATS_TEST_TMPDIR/team one/claude" --claude-json "$BATS_TEST_TMPDIR/team/c.json"
+    assert_success
+    assert_output_contains "-v $BATS_TEST_TMPDIR/team/c.json:/root/.claude.json"
+    assert_output_contains "-v $BATS_TEST_TMPDIR/team\\ one/claude:/root/.claude "
+    [ -d "$BATS_TEST_TMPDIR/team one/claude" ]
+    [ "$(cat "$BATS_TEST_TMPDIR/team/c.json")" = "{}" ]
+    refute_output_contains "$HOME/.claude"
+}
+
+@test "run-claude-code: --claude-dir and --claude-json must be absolute" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --claude-dir relative/dir
+    assert_failure
+    assert_output_contains "--claude-dir requires an absolute path"
+
+    run "$TEST_SCRIPT" --no-pull --dry-run --claude-json c.json
+    assert_failure
+    assert_output_contains "--claude-json requires an absolute path"
+}
+
+@test "run-claude-code: --volume adds repeatable mounts, with :ro kept" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --volume /tmp/a:/workspace/a --volume "/tmp/b c:/workspace/b:ro"
+    assert_success
+    assert_output_contains '-v /tmp/a:/workspace/a'
+    assert_output_contains '-v /tmp/b\ c:/workspace/b:ro'
+    assert_output_contains "-v /var/run/docker.sock:/var/run/docker.sock"
+}
+
+@test "run-claude-code: a malformed --volume is refused" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --volume relative:/x
+    assert_failure
+    assert_output_contains "--volume requires SRC:DST"
+
+    run "$TEST_SCRIPT" --no-pull --dry-run --volume /tmp/a
+    assert_failure
+}
+
+@test "run-claude-code: --env adds repeatable variables and a bad name is refused" {
+    run "$TEST_SCRIPT" --no-pull --dry-run --env A_B=1 --env "C=two words"
+    assert_success
+    assert_output_contains '-e A_B=1'
+    assert_output_contains '-e C=two\ words'
+    assert_output_contains '-e RUN_AS_ROOT=true'
+
+    run "$TEST_SCRIPT" --no-pull --dry-run --env "1bad=x"
+    assert_failure
+    assert_output_contains "--env requires NAME=VALUE"
+}
+
+@test "run-claude-code: the default mounts and flags are unchanged without the new options" {
+    run "$TEST_SCRIPT" --no-pull --dry-run
+    assert_success
+    assert_output_contains "-v $HOME/.claude.json:/root/.claude.json"
+    assert_output_contains "-v $HOME/.claude:/root/.claude "
+}
