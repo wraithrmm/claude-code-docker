@@ -30,6 +30,24 @@ load test_helper
 
 # Test 2: Environment variable validation
 
+@test "1.3: SKIP_PREFLIGHT=true skips the checks, even ones that would fail" {
+    create_file "$TEST_PROJECT/docker-compose.override.yml" "version: '3.8'"
+    run_entrypoint_with_env SKIP_PREFLIGHT=true HOST_PWD=/test/path HOST_USER=testuser echo "test command"
+
+    assert_success
+    assert_output_contains "Pre-flight checks skipped (SKIP_PREFLIGHT=true)"
+    refute_output_contains "Running pre-flight checks..."
+    assert_output_contains "test command"
+}
+
+@test "1.4: any other SKIP_PREFLIGHT value still runs the checks" {
+    create_file "$TEST_PROJECT/docker-compose.override.yml" "version: '3.8'"
+    run_entrypoint_with_env SKIP_PREFLIGHT=1 HOST_PWD=/test/path HOST_USER=testuser echo "test command"
+
+    assert_failure
+    assert_output_contains "docker-compose.override.yml file found!"
+}
+
 @test "2.1: fails when HOST_PWD is missing" {
     run_entrypoint_with_env HOST_USER=testuser echo "should not run"
     

@@ -142,6 +142,9 @@ RUN npm install -g \
 #   npm bundles undici transitively via node-gyp ("undici": "^6.25.0"); 6.29.1 is the
 #   fixed release on the 6.x line and stays within node-gyp's ^6 constraint.
 # CVE-2026-59873, CVE-2026-59874, CVE-2026-73566: tar <7.5.21 (DoS via crafted archives)
+# CVE-2026-140242: tar <7.5.24 (DoS via non-finite PAX header size)
+#   7.5.24 is the newest 7.x and within npm's "tar": "^7.5.22". The other late-2026 tar
+#   advisories are fixed only in tar 8, whose rewritten API breaks npm (see .trivyignore.yml).
 # CVE-2026-102276, CVE-2026-102278, CVE-2026-14257, CVE-2026-69152: brace-expansion <5.0.12 (DoS)
 # CVE-2026-69192: ip-address <10.3.1 (SSRF via inconsistent IP address parsing)
 # CVE-2026-116795: re2js <2.8.7 (DoS via repeated lookbehind matching)
@@ -151,7 +154,7 @@ RUN set -e && \
     NPM_NM=/usr/lib/node_modules/npm/node_modules && \
     mkdir -p /tmp/npm-patches && cd /tmp/npm-patches && \
     npm init -y --silent && \
-    npm install minimatch@10.2.3 tar@7.5.21 picomatch@4.0.4 undici@6.29.1 brace-expansion@5.0.12 ip-address@10.3.1 re2js@2.8.8 --install-strategy=nested --silent && \
+    npm install minimatch@10.2.3 tar@7.5.24 picomatch@4.0.4 undici@6.29.1 brace-expansion@5.0.12 ip-address@10.3.1 re2js@2.8.8 --install-strategy=nested --silent && \
     rm -rf "$NPM_NM/minimatch" "$NPM_NM/tar" "$NPM_NM/undici" "$NPM_NM/brace-expansion" "$NPM_NM/ip-address" && \
     cp -r node_modules/minimatch "$NPM_NM/minimatch" && \
     cp -r node_modules/tar "$NPM_NM/tar" && \

@@ -24,7 +24,9 @@ That's it! The script will:
 | `--no-pull` | Skip pulling the latest image before running |
 | `--oauth-port PORT` | Host port for MCP OAuth callbacks (default: 3334) |
 | `--run "COMMAND"` | Run COMMAND in the background instead of an interactive shell (see below) |
+| `--once` | With `--run`: run COMMAND once; Docker never restarts it (see below) |
 | `--name NAME` | Container name (with `--run`, default: `claude-code-run-<current folder name>`) |
+| `--skip-preflight` | Skip the container's pre-flight checks for a faster start (trusted projects only, see below) |
 | `--dry-run` | Print the docker command without executing |
 | `--help` | Show help message |
 
@@ -45,6 +47,24 @@ docker stop claude-code-run-myproject && docker rm claude-code-run-myproject
 
 A second `--run` from the same folder fails on the container name rather than starting a
 duplicate. Use `--name` to run several from one folder.
+
+For a one-off job, add `--once`: the container is still detached, but Docker never restarts it,
+so a command that exits stays exited. The stopped container is kept so `docker logs` still works;
+remove it with `docker rm` when done.
+
+```bash
+./bin/run-claude-code --run "my-job" --once --name my-job
+docker logs -f my-job
+docker rm my-job
+```
+
+## Skipping the pre-flight checks
+
+On start the container checks that `HOST_PWD` and `HOST_USER` are set and that there is no
+`docker-compose.override.yml` anywhere in the project. That search walks the whole mounted
+project, which is slow on a large one. `--skip-preflight` passes `SKIP_PREFLIGHT=true` and the
+entrypoint skips both checks. Use it only for projects you trust; the launcher always sets
+`HOST_PWD` and `HOST_USER` itself.
 
 ## Examples
 

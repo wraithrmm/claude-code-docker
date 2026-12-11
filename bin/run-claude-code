@@ -10,7 +10,9 @@
 #   --no-pull            Skip pulling the latest image before running
 #   --oauth-port PORT    Host port for MCP OAuth callbacks (default: 3334)
 #   --run "COMMAND"      Run COMMAND detached instead of an interactive shell
+#   --once               With --run: run COMMAND once, never restarted
 #   --name NAME          Container name (with --run, default: claude-code-run-<folder>)
+#   --skip-preflight     Skip the entrypoint's pre-flight checks (trusted projects)
 #   --dry-run            Print the docker command without executing
 #   --help               Show this help message
 #
@@ -139,8 +141,14 @@ Options:
                        Docker restarts, until you `docker stop` it. No OAuth
                        port is published unless --oauth-port is given, so it
                        never blocks an interactive container's port.
+  --once               With --run: run COMMAND once and leave the stopped
+                       container for `docker logs`; Docker never restarts it.
   --name NAME          Container name (with --run, default:
                        claude-code-run-<current folder name>)
+  --skip-preflight     Skip the container's pre-flight checks (required
+                       environment, no docker-compose.override.yml anywhere in
+                       the project) for a faster start. Only for projects you
+                       trust.
   --dry-run            Print the docker command without executing
   --help               Show this help message
 
@@ -157,6 +165,7 @@ Examples:
   run-claude-code --oauth-port 4444      # Use alternate port for MCP OAuth
   run-claude-code --dry-run              # Show command without running
   run-claude-code --run "my-loop --every 5m"   # Run a command in the background
+  run-claude-code --run "my-job" --once --name job-1   # ...once, never restarted
   docker logs -f claude-code-run-myproject      # ...and follow its output
 
 EOF
@@ -172,6 +181,8 @@ parse_args() {
     OAUTH_PORT_GIVEN=false
     RUN_COMMAND=""
     CONTAINER_NAME=""
+    RUN_ONCE=false
+    SKIP_PREFLIGHT=false
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -216,6 +227,14 @@ parse_args() {
                 CONTAINER_NAME="$2"
                 shift 2
                 ;;
+            --once)
+                RUN_ONCE=true
+                shift
+                ;;
+            --skip-preflight)
+                SKIP_PREFLIGHT=true
+                shift
+                ;;
             --dry-run)
                 DRY_RUN=true
                 shift
@@ -231,6 +250,11 @@ parse_args() {
                 ;;
         esac
     done
+
+    if [[ "$RUN_ONCE" == "true" && -z "$RUN_COMMAND" ]]; then
+        echo "Error: --once needs --run \"COMMAND\"."
+        exit 1
+    fi
 }
 
 # Pull the latest image before running
@@ -266,7 +290,11 @@ run_container() {
     local cmd
     if [[ -n "$RUN_COMMAND" ]]; then
         CONTAINER_NAME="${CONTAINER_NAME:-$(default_run_name)}"
-        cmd="docker run -d --restart unless-stopped"
+        if [[ "$RUN_ONCE" == "true" ]]; then
+            cmd="docker run -d"
+        else
+            cmd="docker run -d --restart unless-stopped"
+        fi
     else
         cmd="docker run -it --rm"
     fi
@@ -301,6 +329,9 @@ run_container() {
     cmd+=" -e HOST_PWD=\"$(pwd)\""
     cmd+=" -e HOST_USER=\"$(whoami)\""
     cmd+=" -e RUN_AS_ROOT=true"
+    if [[ "$SKIP_PREFLIGHT" == "true" ]]; then
+        cmd+=" -e SKIP_PREFLIGHT=true"
+    fi
 
     # Image and entrypoint
     cmd+=" $IMAGE"
@@ -326,7 +357,11 @@ run_container() {
         eval "$cmd"
         echo ""
         echo "  Follow it:  docker logs -f $CONTAINER_NAME"
-        echo "  Stop it:    docker stop $CONTAINER_NAME && docker rm $CONTAINER_NAME"
+        if [[ "$RUN_ONCE" == "true" ]]; then
+            echo "  Remove it when done:  docker rm $CONTAINER_NAME"
+        else
+            echo "  Stop it:    docker stop $CONTAINER_NAME && docker rm $CONTAINER_NAME"
+        fi
     else
         echo "Starting Claude Code container..."
         echo ""

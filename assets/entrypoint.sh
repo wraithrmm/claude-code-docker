@@ -49,35 +49,42 @@ check_no_compose_override() {
     return 0
 }
 
-# Run pre-flight checks
-echo "Running pre-flight checks..."
-CHECKS_FAILED=0
-
-# Check 1: Required environment variables
-if ! check_required_env_vars; then
-    CHECKS_FAILED=1
-fi
-
-# Check 2: No docker-compose.override.yml files
-if ! check_no_compose_override; then
-    CHECKS_FAILED=1
-fi
-
-# Add more checks here as needed in the future
-# Example:
-# if ! check_something_else; then
-#     CHECKS_FAILED=1
-# fi
-
-# Exit if any checks failed
-if [[ $CHECKS_FAILED -ne 0 ]]; then
+# Run pre-flight checks, unless the caller trusts the project (SKIP_PREFLIGHT=true,
+# from run-claude-code --skip-preflight). The override search walks the whole mount,
+# which is slow on a large project.
+if [[ "$SKIP_PREFLIGHT" == "true" ]]; then
+    echo "Pre-flight checks skipped (SKIP_PREFLIGHT=true)"
     echo ""
-    echo "Pre-flight checks FAILED. Container startup aborted."
-    exit 1
-fi
+else
+    echo "Running pre-flight checks..."
+    CHECKS_FAILED=0
 
-echo "All pre-flight checks passed."
-echo ""
+    # Check 1: Required environment variables
+    if ! check_required_env_vars; then
+        CHECKS_FAILED=1
+    fi
+
+    # Check 2: No docker-compose.override.yml files
+    if ! check_no_compose_override; then
+        CHECKS_FAILED=1
+    fi
+
+    # Add more checks here as needed in the future
+    # Example:
+    # if ! check_something_else; then
+    #     CHECKS_FAILED=1
+    # fi
+
+    # Exit if any checks failed
+    if [[ $CHECKS_FAILED -ne 0 ]]; then
+        echo ""
+        echo "Pre-flight checks FAILED. Container startup aborted."
+        exit 1
+    fi
+
+    echo "All pre-flight checks passed."
+    echo ""
+fi
 
 # Update Claude Code to latest version (skip in CI)
 if [[ "$CI" != "true" ]]; then
