@@ -231,6 +231,51 @@ vulnerabilities:
   - id: CVE-2026-93748
     statement: Not exploitable - npm's bundled http-cache-semantics caches only npm-registry responses for a single local developer; no shared multi-user cache or session cookies. Disputed advisory with no official fixed version (4.3.0 does not patch the max-stale path).
 
+  # node-tar 8.0.0 advisory batch (crafted-archive DoS, PAX header forgery, symlink linkpath
+  # containment bypass) - npm's bundled copy (npm/node_modules/tar), patched to 7.5.24 in the Dockerfile.
+  # The fixes exist only in tar 8.x, which is a rewritten, ESM-only API: with tar 8.1.7 swapped in,
+  # `npm install` fails (tested 2026-12-11, npm 11.21.3). npm 12.2.3 still depends on tar ^7.5.22,
+  # so there is no npm release to move to yet. TEMPORARY until npm bundles tar 8.
+  - id: CVE-2026-140118
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140119
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140229
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140230
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140231
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140234
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140235
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140236
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140238
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140239
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140240
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140244
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140245
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140246
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140247
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140249
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+  - id: CVE-2026-140250
+    statement: No fix on tar 7.x; fixed only in tar 8.0.0+ (8.0.2+ for CVE-2026-140240), which npm cannot load (npm <=12.2.3 requires tar ^7.5.22). npm's bundled tar is at 7.5.24, the newest 7.x. Reachable only by installing a malicious package tarball, in a single-developer container. Remove when npm ships with tar 8.
+
+  # golang.org/x/net/html quadratic text-node coalescing DoS (fixed x/net 0.62.0)
+  # Affects docker-compose v5.8.1 (x/net 0.60.0), the latest release in Docker's apt repo.
+  - id: CVE-2026-78661
+    statement: Not exploitable - needs parsing of adversarial HTML with golang.org/x/net/html; docker-compose talks to the local Docker daemon and registries and does not parse untrusted HTML. Cannot patch compiled Go binary, awaiting a docker-compose release with golang.org/x/net 0.62.0+
+
 misconfigurations:
   # DL3002/DS-0002: Last USER should not be root
   # This base image runs as root by design for Docker-in-Docker and package management
